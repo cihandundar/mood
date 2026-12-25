@@ -16,7 +16,7 @@ const INK = '#14261f'
 type Character = { body: string; ink: string; face: React.ReactNode }
 
 const eyes = (y: number, r = 4) => (
-  <g fill="currentColor" stroke="none">
+  <g className="mood-eyes" fill="currentColor" stroke="none">
     <circle cx="38" cy={y} r={r} />
     <circle cx="62" cy={y} r={r} />
   </g>
@@ -74,12 +74,53 @@ const CHARACTERS: Record<MoodType, Character> = {
   },
 }
 
-export function MoodCharacter({ type, className }: { type: string; className?: string }) {
-  const character = CHARACTERS[type as MoodType] ?? CHARACTERS.neutral
+// Extra details for large characters: tears, steam, sparkles and snoring.
+const EFFECTS: Partial<Record<MoodType, React.ReactNode>> = {
+  sad: (
+    <g fill="#bfe0ff">
+      <ellipse className="mood-tear" cx="36" cy="64" rx="3" ry="4.5" />
+      <ellipse className="mood-tear mood-delay" cx="64" cy="64" rx="3" ry="4.5" />
+    </g>
+  ),
+  angry: (
+    <g fill="#ffffff">
+      <circle className="mood-steam" cx="22" cy="12" r="5" />
+      <circle className="mood-steam mood-delay" cx="78" cy="12" r="5" />
+    </g>
+  ),
+  excited: (
+    <g fill="#ffffff">
+      <path className="mood-sparkle" d="M10 14L12.5 21.5 20 24 12.5 26.5 10 34 7.5 26.5 0 24 7.5 21.5Z" />
+      <path className="mood-sparkle mood-delay" d="M90 10L92.5 17.5 100 20 92.5 22.5 90 30 87.5 22.5 80 20 87.5 17.5Z" />
+    </g>
+  ),
+  tired: (
+    <g fill={INK} fontFamily="var(--font-bricolage)" fontWeight="700">
+      <text className="mood-snore" x="72" y="26" fontSize="16">z</text>
+      <text className="mood-snore mood-delay" x="72" y="26" fontSize="16">z</text>
+    </g>
+  ),
+}
+
+type Props = {
+  type: string
+  className?: string
+  live?: boolean // idle movement and blinking
+  effects?: boolean
+}
+
+export function MoodCharacter({ type, className, live = false, effects = false }: Props) {
+  const mood = (type in CHARACTERS ? type : 'neutral') as MoodType
+  const character = CHARACTERS[mood]
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" className={cn('size-10 shrink-0', className)}>
-      <path d={character.body} fill={getMood(type).color} />
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      className={cn('size-10 shrink-0 overflow-visible', live && `mood-live mood-live-${mood}`, className)}
+    >
+      <path className="mood-body" d={character.body} fill={getMood(type).color} />
       <g
+        className="mood-face"
         color={character.ink}
         stroke="currentColor"
         strokeWidth="4"
@@ -89,6 +130,7 @@ export function MoodCharacter({ type, className }: { type: string; className?: s
       >
         {character.face}
       </g>
+      {effects && EFFECTS[mood]}
     </svg>
   )
 }

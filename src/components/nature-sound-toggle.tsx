@@ -129,7 +129,7 @@ export function NatureSoundToggle() {
   }, [open])
 
   return (
-    <div ref={containerRef} className="fixed bottom-20 right-4 z-40 md:bottom-6 md:right-6">
+    <div ref={containerRef} className="fixed bottom-26 right-4 z-40 md:bottom-6 md:right-6">
       <button
         type="button"
         disabled={!isReady}

@@ -2,65 +2,85 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { LiveCharacter } from '@/components/live-character'
 import { Logo } from '@/components/logo'
-import { MoodCharacter } from '@/components/mood-character'
-import { MoodPicker } from '@/components/mood-picker'
-import { moodStyle } from '@/components/mood-visuals'
-import type { MoodType } from '@/lib/hooks/useMood'
+import { MoodPit, type PitItem } from '@/components/mood-pit'
+import { Button } from '@/components/ui/button'
+import { MOOD_TYPES, type MoodType } from '@/lib/hooks/useMood'
 
-const TIPS: Record<MoodType, { tip: string; activity: string }> = {
-  happy: { tip: 'Bu hissi neyin getirdiğini not et, sonra dönüp bakmak iyi gelir.', activity: 'Bugün minnettar olduğun 3 şeyi yaz.' },
-  excited: { tip: 'Heyecanını dengelemek için nefesine odaklan.', activity: '5 saniye al, 5 saniye tut, 5 saniye ver.' },
-  calm: { tip: 'Bu sakinliği koruyan şeyleri fark etmeye çalış.', activity: '10 dakika meditasyon yap.' },
-  sad: { tip: 'Üzüntünü kabul et ve kendine nazik davran.', activity: 'Sevdiğin bir şeye biraz zaman ayır.' },
-  angry: { tip: 'Öfkeni sana iyi gelen bir yolla dışarı çıkar.', activity: 'Kısa bir egzersiz yap ya da hissettiğini yaz.' },
-  stressed: { tip: 'Bedenindeki gerginliği fark et ve gevşet.', activity: 'Omuzlarını 5 saniye sık, sonra bırak.' },
-  tired: { tip: 'Yorgunluğunu dinle, dinlenmeye izin ver.', activity: 'Kısa bir şekerleme yap.' },
-  neutral: { tip: 'Nötr hissetmek de normal.', activity: 'Günlük rutinine kısaca göz at.' },
+const TIPS: Record<MoodType, string> = {
+  happy: 'Bugün minnettar olduğun 3 şeyi yaz.',
+  excited: '5 saniye nefes al, 5 saniye tut, 5 saniye ver.',
+  calm: 'Bu sakinliği koruyan şeyi fark etmeye çalış.',
+  sad: 'Kendine nazik davran, sevdiğin bir şeye zaman ayır.',
+  angry: 'Kısa bir egzersiz yap ya da hissettiğini yaz.',
+  stressed: 'Omuzlarını 5 saniye sık, sonra bırak.',
+  tired: 'Dinlenmeye izin ver, kısa bir şekerleme yap.',
+  neutral: 'Nötr hissetmek de normal.',
 }
 
-export function HeroSection() {
-  const [selected, setSelected] = useState<MoodType>('calm')
+const PIT_ITEMS: PitItem[] = Array.from({ length: 24 }, (_, i) => {
+  const types = Object.keys(MOOD_TYPES)
+  return { id: `hero-${i}`, type: types[i % types.length] }
+})
+
+type Props = { mood: MoodType; onMoodChange: (mood: MoodType) => void }
+
+export function HeroSection({ mood, onMoodChange }: Props) {
+  const [touched, setTouched] = useState(false)
 
   return (
-    <div style={moodStyle(selected)} className="mood-tint-strong transition-colors duration-500">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
+    <div className="flex min-h-dvh flex-col">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <Logo />
-        <Button asChild variant="ghost" className="hover:bg-white/60">
+        <Button asChild variant="outline">
           <Link href="/auth/signin">Giriş yap</Link>
         </Button>
       </header>
 
-      <main className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24 lg:pt-10">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-4 pt-4 sm:px-6 lg:grid-cols-[1.25fr_1fr]">
         <div>
-          <MoodCharacter key={selected} type={selected} className="mb-6 size-36 animate-mood-in sm:size-44" />
-          <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-            Her duygunun bir rengi var
+          <h1 className="text-6xl font-bold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
+            {['Her', 'duygunun', 'bir', 'rengi', 'var'].map((word, i) => (
+              <span key={word} className="animate-word inline-block" style={{ animationDelay: `${i * 90}ms` }}>
+                {word}&nbsp;
+              </span>
+            ))}
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed">
+          <p className="animate-rise mt-6 max-w-md text-lg leading-relaxed" style={{ animationDelay: '450ms' }}>
             Nasıl hissettiğini birkaç saniyede kaydet. Günler geçtikçe renkler birikir,
             sen de kendini daha iyi tanırsın.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="animate-rise mt-7" style={{ animationDelay: '550ms' }}>
             <Button asChild size="lg">
               <Link href="/auth/signup">Ücretsiz kayıt ol</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/auth/signin">Giriş yap</Link>
             </Button>
           </div>
         </div>
 
-        <section aria-labelledby="demo-title" className="rounded-3xl bg-card p-5 sm:p-7">
-          <h2 id="demo-title" className="text-xl font-semibold">Şu an nasıl hissediyorsun?</h2>
-          <MoodPicker value={selected} onChange={setSelected} className="mt-5" />
-          <div className="mood-tint mt-5 min-h-32 rounded-xl p-5 transition-colors duration-500" aria-live="polite">
-            <p>{TIPS[selected].tip}</p>
-            <p className="mt-3 font-medium">Şunu dene: {TIPS[selected].activity}</p>
+        <div className="flex flex-col items-center text-center">
+          <LiveCharacter type={mood} className="size-52 sm:size-72 lg:size-80" />
+          <div key={mood} className="animate-pop mt-4 rounded-3xl bg-card px-6 py-4" aria-live="polite">
+            <p className="font-display text-2xl font-bold">{MOOD_TYPES[mood].label}</p>
+            <p className="mt-1">{TIPS[mood]}</p>
           </div>
-        </section>
+        </div>
       </main>
+
+      <div className="relative mt-6">
+        <p className={`pointer-events-none absolute inset-x-0 top-0 z-10 text-center font-medium transition-opacity ${touched ? 'opacity-0' : ''}`}>
+          Birini seç ya da tutup fırlat
+        </p>
+        <MoodPit
+          items={PIT_ITEMS}
+          size={84}
+          className="h-[26rem] sm:h-64"
+          onSelect={(type) => {
+            setTouched(true)
+            onMoodChange(type as MoodType)
+          }}
+        />
+      </div>
     </div>
   )
 }

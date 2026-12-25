@@ -35,13 +35,15 @@ export function RecentDaysCard({ moods, onSelectDay }: Props) {
               key={day.key}
               type="button"
               onClick={() => onSelectDay(day.key)}
-              className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl px-1 py-3 hover:bg-muted"
+              className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl px-1 py-3 transition-[background-color,transform] duration-200 hover:-translate-y-1.5 hover:bg-muted active:scale-95"
             >
               <span className={index === 6 ? 'text-sm font-semibold' : 'text-sm text-muted-foreground'}>
                 {index === 6 ? 'Bugün' : day.date.toLocaleDateString('tr-TR', { weekday: 'short' })}
               </span>
               {mood ? (
-                <MoodCharacter type={mood} className="size-10 transition-transform group-hover:scale-110 sm:size-20" />
+                <span className="animate-mood-in" style={{ animationDelay: `${200 + index * 80}ms` }}>
+                  <MoodCharacter type={mood} live className="size-10 sm:size-20" />
+                </span>
               ) : (
                 <span className="flex size-10 items-center justify-center sm:size-20">
                   <span className="size-8 rounded-full border-2 border-dashed border-input sm:size-16" />

@@ -6,6 +6,7 @@ import { BookOpen, CalendarDays, ChartLine, LayoutDashboard, LogOut, Smile } fro
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/logo'
 import { PageLoading } from '@/components/page-loading'
+import { MoodBackdrop } from '@/components/mood-backdrop'
 import { moodStyle } from '@/components/mood-visuals'
 import { useTodayMoods } from '@/lib/hooks/useMood'
 import { useSignOut } from '@/lib/hooks/useAuth'
@@ -35,7 +36,7 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
   const pathname = usePathname()
   const signOut = useSignOut()
   const { data: todayMoods } = useTodayMoods(user?.id || '')
-  const pageMood = mood ?? todayMoods?.[0]?.mood_type
+  const pageMood = mood ?? todayMoods?.[0]?.mood_type ?? 'calm'
 
   if (loading) return <PageLoading />
 
@@ -52,16 +53,14 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
   }
 
   return (
-    <div
-      style={pageMood ? moodStyle(pageMood) : undefined}
-      className={cn('min-h-screen pb-36 transition-colors duration-500 md:pb-20', pageMood && 'mood-tint-strong')}
-    >
-      <header className="bg-card">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <div style={moodStyle(pageMood)} className="mood-scene min-h-dvh pb-36 md:pb-20">
+      <MoodBackdrop type={pageMood} />
+      <header className="relative z-40">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo />
           <nav
             aria-label="Ana menü"
-            className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:gap-1 md:border-0 md:pb-0"
+            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] flex rounded-3xl bg-card p-1.5 shadow-xl shadow-black/10 md:static md:gap-1 md:rounded-full md:shadow-none"
           >
             {NAV.map(({ href, label, icon: Icon }) => {
               const active = pathname === href
@@ -71,9 +70,9 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
                   href={href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-medium md:flex-none md:rounded-lg md:px-3 md:py-2 md:text-sm',
+                    'flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-medium transition-[background-color,color,transform] hover:-translate-y-0.5 active:scale-90 md:flex-none md:rounded-full md:px-4 md:text-sm',
                     active
-                      ? 'text-primary md:bg-secondary'
+                      ? 'bg-foreground text-background'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -83,7 +82,7 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
               )
             })}
           </nav>
-          <Button variant="ghost" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+          <Button variant="ghost" className="hover:bg-white/50" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
             <LogOut aria-hidden="true" />
             {signOut.isPending ? 'Çıkılıyor...' : 'Çıkış yap'}
           </Button>
@@ -91,14 +90,14 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
       </header>
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col gap-4 py-8 sm:flex-row sm:items-end sm:justify-between md:py-10">
+        <div className="flex flex-col gap-4 pb-8 pt-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
+            <h1 className="animate-rise text-4xl font-bold tracking-tight md:text-6xl">{title}</h1>
             {description && <p className="mt-2">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
-        {children}
+        <div className="animate-rise" style={{ animationDelay: '120ms' }}>{children}</div>
       </main>
     </div>
   )

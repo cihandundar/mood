@@ -37,7 +37,7 @@ export function DayDetailModal({ date, userId, onClose }: { date: string; userId
         {summary && (
           <>
             <section>
-              <MoodCharacter type={summary.mostFrequentMood} className="mx-auto mb-5 size-28" />
+              <MoodCharacter type={summary.mostFrequentMood} live effects className="mx-auto mb-5 mt-4 size-32" />
               <h3 className="mb-3 font-semibold">Dağılım</h3>
               <MoodBreakdown counts={summary.moodCounts} />
             </section>

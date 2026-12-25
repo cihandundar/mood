@@ -24,11 +24,11 @@ export function MoodPicker({ value, onChange, counts, className, characterClassN
           aria-pressed={value === key}
           onClick={() => onChange(key)}
           className={cn(
-            'relative flex flex-col items-center gap-1.5 rounded-2xl border-2 px-1 py-3 text-xs font-medium transition-colors sm:text-sm',
+            'relative flex flex-col items-center gap-1.5 rounded-2xl border-2 px-1 py-3 text-xs font-medium transition-[background-color,border-color,transform] duration-200 hover:-translate-y-1 hover:rotate-2 active:scale-90 sm:text-sm',
             value === key ? 'mood-tint border-(--mood)' : 'border-transparent hover:bg-muted'
           )}
         >
-          <MoodCharacter type={key} className={cn('size-12', characterClassName)} />
+          <MoodCharacter type={key} live className={cn('size-12', characterClassName)} />
           {MOOD_TYPES[key].label}
           {counts && counts[key] > 0 && (
             <span

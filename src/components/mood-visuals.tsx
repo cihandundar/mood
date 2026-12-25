@@ -4,7 +4,8 @@ import { MoodCharacter } from '@/components/mood-character'
 import { cn } from '@/lib/utils'
 
 export function moodStyle(type: string): CSSProperties {
-  return { '--mood': getMood(type).color } as CSSProperties
+  const { color, accent } = getMood(type)
+  return { '--mood': color, '--mood-accent': accent } as CSSProperties
 }
 
 type Counts = Record<string, number>
@@ -31,7 +32,7 @@ export function MoodBar({ counts, className }: { counts: Counts; className?: str
           key={item.type}
           title={`${item.label}: ${item.count}`}
           style={{ flexGrow: item.count, backgroundColor: item.color }}
-          className="min-w-1 basis-0"
+          className="min-w-1 basis-0 transition-[flex-grow] duration-700"
         />
       ))}
     </div>
@@ -75,7 +76,7 @@ export function MoodBreakdown({ counts, showEmpty = false }: { counts: Counts; s
           </span>
           <span className="h-3">
             <span
-              className="block h-full rounded-r"
+              className="animate-grow block h-full rounded-r transition-[width] duration-700"
               style={{ width: `${(item.count / max) * 100}%`, backgroundColor: item.color }}
             />
           </span>

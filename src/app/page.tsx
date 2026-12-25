@@ -1,12 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { getMood, useAddMood, useTodayMoods, MOOD_TYPES, type MoodType } from '@/lib/hooks/useMood'
 import { AppShell } from '@/components/app-shell'
 import { FeaturesSection } from '@/components/features-section'
 import { HeroSection } from '@/components/hero-section'
-import { MoodCharacter } from '@/components/mood-character'
+import { LiveCharacter } from '@/components/live-character'
+import { MoodBackdrop } from '@/components/mood-backdrop'
+import { MoodPit } from '@/components/mood-pit'
+import { moodStyle } from '@/components/mood-visuals'
+import { burst } from '@/lib/burst'
 import { MoodPicker } from '@/components/mood-picker'
 import { PageLoading } from '@/components/page-loading'
 import { Button } from '@/components/ui/button'
@@ -29,8 +33,14 @@ export default function Home() {
     counts[mood.mood_type] = (counts[mood.mood_type] || 0) + 1
   }
 
-  const handleSave = () => {
+  const pitItems = useMemo(
+    () => (todayMoods ?? []).slice(0, 40).map((mood) => ({ id: mood.id, type: mood.mood_type })),
+    [todayMoods]
+  )
+
+  const handleSave = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!user) return
+    const box = e.currentTarget.getBoundingClientRect()
     addMood.mutate(
       {
         user_id: user.id,
@@ -39,7 +49,12 @@ export default function Home() {
         intensity,
         notes: '',
       },
-      { onSuccess: () => setIntensity(DEFAULT_INTENSITY) }
+      {
+        onSuccess: () => {
+          burst(box.left + box.width / 2, box.top, selected)
+          setIntensity(DEFAULT_INTENSITY)
+        },
+      }
     )
   }
 
@@ -47,10 +62,11 @@ export default function Home() {
 
   if (!user) {
     return (
-      <>
-        <HeroSection />
+      <div style={moodStyle(selected)} className="mood-scene">
+        <MoodBackdrop type={selected} />
+        <HeroSection mood={selected} onMoodChange={setPicked} />
         <FeaturesSection />
-      </>
+      </div>
     )
   }
 
@@ -63,15 +79,15 @@ export default function Home() {
     >
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="flex flex-col items-center text-center">
-          <div className="flex size-56 items-center justify-center sm:size-80">
+          <div className="flex size-64 items-center justify-center sm:size-96">
             <div
-              className="size-full transition-transform duration-300"
-              style={{ transform: `scale(${0.6 + intensity * 0.04})` }}
+              className="size-full transition-transform duration-500 ease-[cubic-bezier(0.2,1.8,0.4,1)]"
+              style={{ transform: `scale(${0.55 + intensity * 0.04})` }}
             >
-              <MoodCharacter key={selected} type={selected} className="size-full animate-mood-in" />
+              <LiveCharacter type={selected} tempo={1.5 - intensity * 0.1} className="size-full" />
             </div>
           </div>
-          <p className="mt-2 font-display text-4xl font-semibold tracking-tight" aria-live="polite">
+          <p key={selected} className="animate-word font-display text-5xl font-bold tracking-tight sm:text-6xl" aria-live="polite">
             {MOOD_TYPES[selected].label}
           </p>
         </div>
@@ -117,20 +133,13 @@ export default function Home() {
         </div>
       </div>
 
-      {todayMoods && todayMoods.length > 0 && (
-        <section className="mt-10">
-          <h2 className="mb-4 text-xl font-semibold">Bugünkü yolculuğun</h2>
-          <ol className="flex gap-3 overflow-x-auto pb-2">
-            {[...todayMoods].reverse().map((mood) => (
-              <li key={mood.id} className="flex w-28 shrink-0 flex-col items-center gap-1 rounded-2xl bg-card px-2 py-4 text-sm">
-                <MoodCharacter type={mood.mood_type} className="mb-1 size-14" />
-                <span className="font-medium">{getMood(mood.mood_type).label}</span>
-                <time dateTime={mood.created_at} className="text-muted-foreground tabular-nums">
-                  {new Date(mood.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
-                </time>
-              </li>
-            ))}
-          </ol>
+      {pitItems.length > 0 && (
+        <section className="mt-10 rounded-[2rem] bg-card pt-6">
+          <h2 className="px-6 text-2xl font-bold">Bugünün kavanozu</h2>
+          <p className="px-6 text-muted-foreground">
+            Bugün {pitItems.length} duygu biriktirdin. Tutup fırlatabilirsin.
+          </p>
+          <MoodPit items={pitItems} size={72} className="h-52" />
         </section>
       )}
     </AppShell>

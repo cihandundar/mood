@@ -6,14 +6,14 @@ import { getDateKey, getDayRange, parseDateKey } from '@/lib/date'
 
 // Mood types and emojis
 export const MOOD_TYPES = {
-  happy: { emoji: '😊', label: 'Mutlu', color: '#f2a600' },
-  excited: { emoji: '🤩', label: 'Heyecanlı', color: '#f47230' },
-  calm: { emoji: '😌', label: 'Sakin', color: '#00b894' },
-  sad: { emoji: '😢', label: 'Üzgün', color: '#257de0' },
-  angry: { emoji: '😠', label: 'Kızgın', color: '#ec4647' },
-  stressed: { emoji: '😰', label: 'Stresli', color: '#6a4ce2' },
-  tired: { emoji: '😴', label: 'Yorgun', color: '#ee7fac' },
-  neutral: { emoji: '😐', label: 'Nötr', color: '#8b9691' },
+  happy: { emoji: '😊', label: 'Mutlu', color: '#f2a600', accent: '#ff7fa5' },
+  excited: { emoji: '🤩', label: 'Heyecanlı', color: '#f47230', accent: '#ffd23f' },
+  calm: { emoji: '😌', label: 'Sakin', color: '#00b894', accent: '#5fb8ff' },
+  sad: { emoji: '😢', label: 'Üzgün', color: '#257de0', accent: '#9a86ff' },
+  angry: { emoji: '😠', label: 'Kızgın', color: '#ec4647', accent: '#ffa63d' },
+  stressed: { emoji: '😰', label: 'Stresli', color: '#6a4ce2', accent: '#ff74c4' },
+  tired: { emoji: '😴', label: 'Yorgun', color: '#ee7fac', accent: '#ab8cff' },
+  neutral: { emoji: '😐', label: 'Nötr', color: '#8b9691', accent: '#b7c9d6' },
 } as const
 
 export type MoodType = keyof typeof MOOD_TYPES
@@ -29,9 +29,9 @@ export function getDominantMood(counts: Record<string, number>): string {
   return Object.entries(counts).reduce((a, b) => (b[1] > a[1] ? b : a))[0]
 }
 
-const UNKNOWN_MOOD = { emoji: '😐', label: 'Bilinmiyor', color: '#8b9691' }
+const UNKNOWN_MOOD = { emoji: '😐', label: 'Bilinmiyor', color: '#8b9691', accent: '#b7c9d6' }
 
-export function getMood(type: string): { emoji: string; label: string; color: string } {
+export function getMood(type: string): { emoji: string; label: string; color: string; accent: string } {
   return MOOD_TYPES[type as MoodType] ?? UNKNOWN_MOOD
 }
 
