@@ -1,118 +1,64 @@
-'use client'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { MoodBar } from '@/components/mood-visuals'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+const SAMPLE_WEEK: { day: string; counts: Record<string, number> }[] = [
+  { day: 'Pzt', counts: { stressed: 3, tired: 1 } },
+  { day: 'Sal', counts: { stressed: 1, neutral: 2, calm: 1 } },
+  { day: 'Çar', counts: { calm: 3, happy: 1 } },
+  { day: 'Per', counts: { sad: 1, tired: 2 } },
+  { day: 'Cum', counts: { excited: 2, happy: 2 } },
+  { day: 'Cmt', counts: { happy: 3, calm: 2 } },
+  { day: 'Paz', counts: { calm: 4 } },
+]
+
+const FEATURES = [
+  { title: 'Ruh hali kaydı', description: 'Sekiz duygudan birini ve yoğunluğunu seç. Gün içinde istediğin kadar kayıt yap.' },
+  { title: 'Kısa check‑in', description: 'Stres, enerji ve uyku süreni üç adımda ekle.' },
+  { title: 'Hatıra günlüğü', description: 'O gün olanları yaz, sonra kelimeye ya da duyguya göre ara.' },
+  { title: 'İçgörüler', description: 'Ortalama yoğunluğunu ve duygu dağılımını 7 günden 1 yıla kadar incele.' },
+]
 
 export function FeaturesSection() {
-  const features = [
-    {
-      icon: '🧠',
-      title: 'Psikolojik Analiz',
-      description: 'Ruh halinizin derinlemesine analizi ile kendinizi daha iyi tanıyın',
-      benefits: ['Duygu trendleri', 'Stres analizi', 'Mood paterni']
-    },
-    {
-      icon: '📊',
-      title: 'Detaylı Raporlar',
-      description: 'Günlük, haftalık ve aylık mood raporları ile ilerlemenizi takip edin',
-      benefits: ['Görsel grafikler', 'İstatistikler', 'Karşılaştırmalar']
-    },
-    {
-      icon: '🧘‍♀️',
-      title: 'Mindfulness Egzersizleri',
-      description: 'Ruh sağlığınızı destekleyen meditasyon ve nefes egzersizleri',
-      benefits: ['Günlük meditasyon', 'Nefes teknikleri', 'Farkındalık ipuçları']
-    },
-    {
-      icon: '🎯',
-      title: 'Kişiselleştirilmiş Hedefler',
-      description: 'Ruh sağlığınızı iyileştirmek için özel hedefler belirleyin',
-      benefits: ['Hedef takibi', 'Başarı kutlamaları', 'Motivasyon']
-    },
-    {
-      icon: '🔔',
-      title: 'Akıllı Hatırlatıcılar',
-      description: 'Mood kayıtlarınızı unutmamak için özelleştirilebilir hatırlatıcılar',
-      benefits: ['Özelleştirilebilir', 'Yumuşak hatırlatmalar', 'Esnek zamanlama']
-    },
-    {
-      icon: '🤝',
-      title: 'Topluluk Desteği',
-      description: 'Benzer deneyimleri paylaşan kullanıcılarla bağlantı kurun',
-      benefits: ['Anonim paylaşım', 'Destek grupları', 'Motivasyon mesajları']
-    }
-  ]
-
   return (
-    <section className="py-20 bg-gradient-to-br from-green-50 to-emerald-100">
-      <div className="max-w-6xl mx-auto px-8">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <div className="text-6xl mb-4">✨</div>
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">
-            Neden Mood Tracker?
-          </h2>
-          <p className="text-xl text-gray-700 max-w-3xl mx-auto">
-            Psikoloji destekli özelliklerimizle ruh sağlığınızı takip edin ve iyileştirin
+    <>
+      <section className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28">
+        <div>
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Haftana tek bakışta bak</h2>
+          <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">
+            Her gün, kaydettiğin duyguların renklerinden oluşan bir şeride dönüşür.
           </p>
-        </div>
-
-        {/* Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features.map((feature, index) => (
-            <Card 
-              key={index} 
-              className="bg-white/90 backdrop-blur-sm border-green-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
-            >
-              <CardHeader className="text-center">
-                <div className="text-5xl mb-4">{feature.icon}</div>
-                <CardTitle className="text-xl text-gray-900">
-                  {feature.title}
-                </CardTitle>
-                <CardDescription className="text-gray-600">
-                  {feature.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {feature.benefits.map((benefit, benefitIndex) => (
-                    <div key={benefitIndex} className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-sm text-gray-700">
-                        {benefit}
-                      </span>
-                    </div>
-                  ))}
+          <figure className="mt-8 rounded-2xl border bg-card p-6">
+            <div className="space-y-3">
+              {SAMPLE_WEEK.map(({ day, counts }) => (
+                <div key={day} className="flex items-center gap-4">
+                  <span className="w-9 shrink-0 text-sm text-muted-foreground">{day}</span>
+                  <MoodBar counts={counts} className="h-5" />
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              ))}
+            </div>
+            <figcaption className="mt-4 text-sm text-muted-foreground">Örnek hafta</figcaption>
+          </figure>
         </div>
 
-        {/* Call to Action */}
-        <div className="text-center mt-16">
-          <div className="bg-gradient-to-r from-green-600 to-emerald-600 rounded-2xl p-8 text-white">
-            <div className="text-4xl mb-4">🚀</div>
-            <h3 className="text-2xl font-bold mb-4">
-              Hemen Başlayın!
-            </h3>
-            <p className="text-lg mb-6 opacity-90">
-              Ruh sağlığınızı takip etmeye bugün başlayın ve daha mutlu bir yaşam için ilk adımı atın.
-            </p>
-            <div className="flex justify-center gap-4 flex-wrap">
-              <Badge variant="secondary" className="text-lg px-4 py-2">
-                ✨ Ücretsiz
-              </Badge>
-              <Badge variant="secondary" className="text-lg px-4 py-2">
-                🔒 Güvenli
-              </Badge>
-              <Badge variant="secondary" className="text-lg px-4 py-2">
-                📱 Mobil Uyumlu
-              </Badge>
+        <dl className="divide-y self-center">
+          {FEATURES.map((feature) => (
+            <div key={feature.title} className="py-6">
+              <dt className="font-display text-xl font-semibold">{feature.title}</dt>
+              <dd className="mt-1.5 leading-relaxed text-muted-foreground">{feature.description}</dd>
             </div>
-          </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="bg-primary text-primary-foreground">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center">
+          <h2 className="text-3xl font-semibold tracking-tight">İlk rengini bugün ekle</h2>
+          <Button asChild size="lg" variant="secondary">
+            <Link href="/auth/signup">Ücretsiz kayıt ol</Link>
+          </Button>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }

@@ -1,65 +1,51 @@
-"use client"
-
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
+import type { CheckIn } from '@/lib/checkins'
 
-type CheckIn = {
-  timestamp: string
-  stressLevel?: number
-  energyLevel?: number
-  sleepHours?: number
-}
-
-type Props = {
-  items: CheckIn[]
-}
-
-export function CheckInsSection({ items }: Props) {
+export function CheckInMeters({ item }: { item: CheckIn }) {
+  const meters = [
+    { label: 'Stres', value: item.stressLevel },
+    { label: 'Enerji', value: item.energyLevel },
+  ]
   return (
-    <Card className="mb-8">
-      <CardHeader>
-        <CardTitle>Check‑in Kayıtları</CardTitle>
-        <CardDescription>Son 7 günden elde edilen kısa check‑in verileri</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {items.length === 0 ? (
-          <p className="text-sm text-gray-500">Henüz check‑in kaydı bulunamadı.</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.slice(0, 9).map((c, idx) => (
-              <div key={idx} className="p-4 rounded-lg border bg-white/90">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs text-gray-600">
-                    {new Date(c.timestamp).toLocaleString('tr-TR')}
-                  </span>
-                  <Badge variant="secondary" className="text-xs">
-                    Uyku: {c.sleepHours ?? '-'}s
-                  </Badge>
-                </div>
-                <div className="space-y-3">
-                  <div>
-                    <div className="flex justify-between text-xs text-gray-600 mb-1">
-                      <span>Stres</span>
-                      <span>{c.stressLevel ?? '-'} / 10</span>
-                    </div>
-                    <Progress value={(c.stressLevel ?? 0) * 10} className="h-2" />
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-xs text-gray-600 mb-1">
-                      <span>Enerji</span>
-                      <span>{c.energyLevel ?? '-'} / 10</span>
-                    </div>
-                    <Progress value={(c.energyLevel ?? 0) * 10} className="h-2" />
-                  </div>
-                </div>
-              </div>
-            ))}
+    <div className="space-y-3 text-sm">
+      {meters.map(({ label, value }) => (
+        <div key={label}>
+          <div className="mb-1.5 flex justify-between">
+            <span>{label}</span>
+            <span className="tabular-nums">{value ?? '-'}/10</span>
           </div>
-        )}
-      </CardContent>
-    </Card>
+          <Progress aria-label={label} value={(value ?? 0) * 10} />
+        </div>
+      ))}
+      <div className="flex justify-between">
+        <span>Uyku</span>
+        <span className="tabular-nums">{item.sleepHours?.toLocaleString('tr-TR') ?? '-'} saat</span>
+      </div>
+    </div>
   )
 }
 
-
+export function CheckInsSection({ items }: { items: CheckIn[] }) {
+  return (
+    <section>
+      <h2 className="text-xl font-semibold">Check‑in kayıtları</h2>
+      <p className="mb-4 mt-1 text-sm">Son 7 gün</p>
+      {items.length === 0 ? (
+        <p className="rounded-3xl bg-card px-6 py-8 text-muted-foreground">
+          Henüz check‑in yok. Stres, enerji ve uykunu eklemek için &quot;Kısa check‑in&quot;i kullan.
+        </p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {items.slice(0, 9).map((item, index) => (
+            <div key={index} className="rounded-3xl bg-card p-5">
+              <time dateTime={item.timestamp} className="mb-4 block text-sm text-muted-foreground">
+                {new Date(item.timestamp).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
+              </time>
+              <CheckInMeters item={item} />
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}

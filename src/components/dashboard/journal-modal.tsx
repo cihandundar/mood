@@ -1,9 +1,13 @@
 "use client"
 
 import { useState } from 'react'
+import { Modal } from '@/components/modal'
+import { MoodPicker } from '@/components/mood-picker'
 import { Button } from '@/components/ui/button'
-import { MOOD_TYPES } from '@/lib/hooks/useMood'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { useAddJournal } from '@/lib/hooks/useJournal'
+import type { MoodType } from '@/lib/hooks/useMood'
 
 type Props = {
   userId: string
@@ -11,68 +15,54 @@ type Props = {
   onClose: () => void
 }
 
+// Stays mounted while closed so an unfinished note is not lost.
 export function JournalModal({ userId, open, onClose }: Props) {
   const addJournal = useAddJournal()
-  const [journalMood, setJournalMood] = useState<string>('neutral')
-  const [journalText, setJournalText] = useState('')
+  const [mood, setMood] = useState<MoodType>('neutral')
+  const [text, setText] = useState('')
 
   if (!open) return null
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const content = text.trim()
+    if (!userId || !content) return
+    addJournal.mutate(
+      { user_id: userId, mood_type: mood, content },
+      {
+        onSuccess: () => {
+          setText('')
+          setMood('neutral')
+          onClose()
+        },
+      }
+    )
+  }
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-lg mx-4">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Hatıra Günlüğü</h3>
-          <Button variant="ghost" onClick={onClose}>✕</Button>
+    <Modal title="Günlüğe yaz" onClose={onClose}>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <MoodPicker value={mood} onChange={setMood} />
+        <div className="space-y-2">
+          <Label htmlFor="journal-text">Bugün neler hissediyorsun?</Label>
+          <Textarea
+            id="journal-text"
+            className="min-h-36"
+            placeholder="Aklından geçenleri yaz"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
         </div>
-        <div className="space-y-3">
-          <div>
-            <label className="text-sm font-medium">Ruh Hali</label>
-            <div className="mt-2 grid grid-cols-4 gap-2">
-              {Object.entries(MOOD_TYPES).map(([key, mood]) => (
-                <button
-                  key={key}
-                  className={`border rounded p-2 text-center hover:bg-gray-50 ${journalMood === key ? 'ring-2 ring-emerald-500' : ''}`}
-                  onClick={() => setJournalMood(key)}
-                >
-                  <div className="text-xl">{mood.emoji}</div>
-                  <div className="text-xs mt-1">{mood.label}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className="text-sm font-medium">Bugün neler hissediyorsun?</label>
-            <textarea
-              className="mt-2 w-full min-h-32 rounded-md border p-3 text-sm"
-              placeholder="Duygularını not al..."
-              value={journalText}
-              onChange={(e) => setJournalText(e.target.value)}
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={onClose}>Vazgeç</Button>
-            <Button
-              onClick={async () => {
-                if (!userId || !journalText.trim()) return
-                try {
-                  await addJournal.mutateAsync({ user_id: userId, mood_type: journalMood, content: journalText.trim() })
-                  setJournalText('')
-                  setJournalMood('neutral')
-                  onClose()
-                } catch (e) {
-                  console.error(e)
-                }
-              }}
-              disabled={addJournal.isPending}
-            >
-              {addJournal.isPending ? 'Kaydediliyor...' : 'Kaydet'}
-            </Button>
-          </div>
+        {addJournal.isError && (
+          <p className="text-sm text-destructive" role="alert">Günlük kaydedilemedi. Lütfen tekrar dene.</p>
+        )}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>Vazgeç</Button>
+          <Button type="submit" disabled={addJournal.isPending || !text.trim()}>
+            {addJournal.isPending ? 'Kaydediliyor...' : 'Kaydet'}
+          </Button>
         </div>
-      </div>
-    </div>
+      </form>
+    </Modal>
   )
 }
-
-

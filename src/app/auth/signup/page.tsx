@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useSignUp } from '@/lib/hooks/useAuth'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { AuthLayout } from '@/components/auth-layout'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import Link from 'next/link'
@@ -15,6 +15,7 @@ export default function SignUp() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
+  const [infoMessage, setInfoMessage] = useState('')
   const signUp = useSignUp()
   const router = useRouter()
 
@@ -26,6 +27,7 @@ export default function SignUp() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage('')
+    setInfoMessage('')
     
     if (!name.trim()) {
       setErrorMessage('Ad Soyad alanı boş olamaz!')
@@ -33,7 +35,7 @@ export default function SignUp() {
     }
     
     if (!validateEmail(email)) {
-      setErrorMessage('Geçerli bir email adresi girin!')
+      setErrorMessage('Geçerli bir email adresi gir.')
       return
     }
     
@@ -48,7 +50,11 @@ export default function SignUp() {
     }
     
     try {
-      await signUp.mutateAsync({ email, password, name })
+      const { session } = await signUp.mutateAsync({ email, password, name })
+      if (!session) {
+        setInfoMessage('Kayıt alındı. Giriş yapmadan önce email adresine gönderilen bağlantıyı onayla.')
+        return
+      }
       // Başarılı kayıt sonrası dashboard'a yönlendir
       router.push('/dashboard')
     } catch (error: unknown) {
@@ -65,9 +71,9 @@ export default function SignUp() {
       const lower = message.toLowerCase()
       // Supabase hata mesajlarını Türkçe'ye çevir
       if (lower.includes('password')) {
-        setErrorMessage('Şifre çok zayıf. Daha güçlü bir şifre seçin.')
+        setErrorMessage('Şifre çok zayıf. Daha güçlü bir şifre seç.')
       } else if (lower.includes('already registered')) {
-        setErrorMessage('Bu email adresi zaten kayıtlı. Giriş yapmayı deneyin.')
+        setErrorMessage('Bu email adresi zaten kayıtlı. Giriş yapmayı dene.')
       } else {
         setErrorMessage(`Kayıt başarısız: ${message}`)
       }
@@ -75,97 +81,89 @@ export default function SignUp() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-green-100 p-8">
-      <div className="max-w-md mx-auto mt-20">
-        <Card className="bg-white/90 backdrop-blur-md border-green-200 shadow-xl">
-          <CardHeader className="text-center">
-            <div className="text-4xl mb-2">✨</div>
-            <CardTitle className="text-2xl text-gray-900">Kayıt Ol</CardTitle>
-            <CardDescription className="text-gray-600">
-              Yeni hesap oluşturun
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-gray-700">Ad Soyad</Label>
-                <Input
-                  id="name"
-                  type="text"
-                  placeholder="Adınız Soyadınız"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  className="bg-white border-green-200 text-gray-900 placeholder:text-gray-500 focus:border-green-400 focus:ring-green-400"
-                />
-              </div>
+    <AuthLayout
+      title="Hesap oluştur"
+      description="Ruh halini takip etmeye başlamak için kayıt ol."
+      footer={
+        <>
+          Zaten hesabın var mı?{' '}
+          <Link href="/auth/signin" className="font-medium text-primary underline underline-offset-4">Giriş yap</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Ad Soyad</Label>
+          <Input
+            id="name"
+            autoComplete="name"
+            type="text"
+            placeholder="Adın Soyadın"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-gray-700">Email</Label>
-                <Input
-                  id="email"
-                  type="text"
-                  placeholder="test@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="bg-white border-green-200 text-gray-900 placeholder:text-gray-500 focus:border-green-400 focus:ring-green-400"
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-gray-700">Şifre</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={6}
-                  className="bg-white border-green-200 text-gray-900 placeholder:text-gray-500 focus:border-green-400 focus:ring-green-400"
-                />
-              </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            autoComplete="email"
+            type="email"
+            placeholder="ornek@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="password">Şifre</Label>
+          <Input
+            id="password"
+            autoComplete="new-password"
+            type="password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={6}
+          />
+        </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-gray-700">Şifre Tekrar</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  className="bg-white border-green-200 text-gray-900 placeholder:text-gray-500 focus:border-green-400 focus:ring-green-400"
-                />
-              </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirmPassword">Şifre Tekrar</Label>
+          <Input
+            id="confirmPassword"
+            autoComplete="new-password"
+            type="password"
+            placeholder="••••••••"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+          />
+        </div>
 
-              <Button 
-                type="submit" 
-                className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3"
-                disabled={signUp.isPending}
-              >
-                {signUp.isPending ? 'Kayıt oluşturuluyor...' : '✨ Kayıt Ol'}
-              </Button>
+        <Button 
+          type="submit" 
+          size="lg"
+          className="w-full"
+          disabled={signUp.isPending}
+        >
+          {signUp.isPending ? 'Kayıt oluşturuluyor...' : 'Kayıt ol'}
+        </Button>
 
-              {(signUp.isError || errorMessage) && (
-                <p className="text-red-500 text-sm text-center">
-                  {errorMessage || 'Kayıt başarısız. Lütfen tekrar deneyin.'}
-                </p>
-              )}
-            </form>
+        {(signUp.isError || errorMessage) && (
+          <p className="text-sm text-destructive" role="alert">
+            {errorMessage || 'Kayıt başarısız. Lütfen tekrar dene.'}
+          </p>
+        )}
 
-            <div className="mt-6 text-center">
-              <p className="text-sm text-gray-600">
-                Zaten hesabınız var mı?{' '}
-                <Link href="/auth/signin" className="text-green-600 hover:text-green-500 hover:underline">
-                  🚀 Giriş yapın
-                </Link>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        {infoMessage && (
+          <p className="text-sm text-primary" role="status">{infoMessage}</p>
+        )}
+      </form>
+    </AuthLayout>
   )
 }

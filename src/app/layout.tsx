@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/lib/providers";
 import { NatureSoundToggle } from "@/components/nature-sound-toggle";
 
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin", "latin-ext"],
+});
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
 const geistMono = Geist_Mono({
@@ -16,7 +21,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Mood Tracker",
-  description: "Track your daily moods and emotions",
+  description: "Ruh halini kaydet, günlerini ve haftalarını karşılaştır.",
 };
 
 export default function RootLayout({
@@ -27,12 +32,10 @@ export default function RootLayout({
   return (
     <html lang="tr">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${bricolage.variable} ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-            <Providers>
-              {children}
-            </Providers>
-            <NatureSoundToggle />
+        <Providers>{children}</Providers>
+        <NatureSoundToggle />
       </body>
     </html>
   );

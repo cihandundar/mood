@@ -8,16 +8,12 @@ import {
   CartesianGrid,
   Tooltip as ReTooltip,
   ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar,
-  Legend,
 } from 'recharts'
 import type { TooltipProps } from 'recharts'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useMoodHistory, MOOD_TYPES, type MoodType } from '@/lib/hooks/useMood'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { MoodBreakdown } from '@/components/mood-visuals'
+import { useMoodHistory } from '@/lib/hooks/useMood'
+import { getDateKey, parseDateKey } from '@/lib/date'
 import { memo, useMemo } from 'react'
 
 type Props = {
@@ -30,10 +26,6 @@ type MoodEntryLike = {
   mood_type: string
   intensity: number
   created_at: string
-}
-
-function getDateKey(date: Date): string {
-  return date.toISOString().split('T')[0]
 }
 
 function getLastNDays(n: number): string[] {
@@ -52,7 +44,7 @@ function aggregateDailyAverage(entries: MoodEntryLike[], days: number) {
   for (const k of keys) map[k] = { sum: 0, count: 0 }
 
   for (const e of entries) {
-    const day = e.created_at.substring(0, 10)
+    const day = getDateKey(new Date(e.created_at))
     if (day in map) {
       map[day].sum += Number(e.intensity) || 0
       map[day].count += 1
@@ -60,44 +52,20 @@ function aggregateDailyAverage(entries: MoodEntryLike[], days: number) {
   }
 
   return keys.map((k) => ({
-    day: k.slice(5),
-    average: map[k].count > 0 ? Number((map[k].sum / map[k].count).toFixed(2)) : 0,
+    day: parseDateKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }),
+    average: map[k].count > 0 ? Number((map[k].sum / map[k].count).toFixed(2)) : null,
   }))
 }
 
-function aggregateMoodDistribution(entries: MoodEntryLike[]) {
-  const counts: Record<MoodType, number> = {
-    happy: 0,
-    excited: 0,
-    calm: 0,
-    sad: 0,
-    angry: 0,
-    stressed: 0,
-    tired: 0,
-    neutral: 0,
-  }
-  for (const e of entries) {
-    const t = e.mood_type as MoodType
-    if (t in counts) counts[t] += 1
-  }
-  return (Object.keys(counts) as MoodType[]).map((k) => ({
-    mood: MOOD_TYPES[k].label,
-    value: counts[k],
-  }))
+function countMoods(entries: MoodEntryLike[]) {
+  const counts: Record<string, number> = {}
+  for (const e of entries) counts[e.mood_type] = (counts[e.mood_type] || 0) + 1
+  return counts
 }
 
-const avgTooltipFormatter: NonNullable<TooltipProps<number, string>['formatter']> = (
-  value,
-) => [
+const avgTooltipFormatter: NonNullable<TooltipProps<number, string>['formatter']> = (value) => [
   `${value}/10`,
   'Ortalama',
-]
-
-const countTooltipFormatter: NonNullable<TooltipProps<number, string>['formatter']> = (
-  value,
-) => [
-  `${value}`,
-  'Adet',
 ]
 
 function MoodChartsComponent({ userId, weeklyDays = 7, yearlyDays = 365 }: Props) {
@@ -105,50 +73,51 @@ function MoodChartsComponent({ userId, weeklyDays = 7, yearlyDays = 365 }: Props
   const yearly = useMoodHistory(userId, yearlyDays)
 
   const weeklyAvg = useMemo(() => aggregateDailyAverage(weekly.data || [], weeklyDays), [weekly.data, weeklyDays])
-  const yearlyDistribution = useMemo(() => aggregateMoodDistribution(yearly.data || []), [yearly.data])
+  const distribution = useMemo(() => countMoods(yearly.data || []), [yearly.data])
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 my-8">
+    <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Haftalık Ruh Hali (Ortalama Yoğunluk)</CardTitle>
+          <CardTitle>Ortalama yoğunluk</CardTitle>
+          <CardDescription>Son {weeklyDays} gün, 10 üzerinden</CardDescription>
         </CardHeader>
-        <CardContent style={{ height: 260 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={weeklyAvg} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="day" />
-              <YAxis domain={[0, 10]} />
-              <ReTooltip formatter={avgTooltipFormatter} labelFormatter={(l) => `Gün: ${l}`} />
-              <Line type="monotone" dataKey="average" stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
-            </LineChart>
-          </ResponsiveContainer>
+        <CardContent className="h-72">
+          {weekly.data?.length === 0 ? (
+            <EmptyChart />
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={weeklyAvg} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke="var(--border)" />
+                <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={16} tick={{ fill: 'var(--muted-foreground)', fontSize: 13 }} />
+                <YAxis domain={[0, 10]} ticks={[0, 5, 10]} width={28} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 13 }} />
+                <ReTooltip formatter={avgTooltipFormatter} contentStyle={{ borderRadius: 12, borderColor: 'var(--border)' }} itemStyle={{ color: 'var(--foreground)' }} />
+                <Line type="monotone" dataKey="average" stroke="var(--primary)" strokeWidth={2} connectNulls dot={{ r: 4, fill: 'var(--primary)', stroke: 'var(--card)', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Yıllık Mood Dağılımı</CardTitle>
+          <CardTitle>Duygu dağılımı</CardTitle>
+          <CardDescription>Son {yearlyDays} gün, kayıt sayısı</CardDescription>
         </CardHeader>
-        <CardContent style={{ height: 260 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <RadarChart data={yearlyDistribution}>
-              <PolarGrid />
-              <PolarAngleAxis dataKey="mood" />
-              <PolarRadiusAxis tick={false} />
-              <Radar name="Seçimler" dataKey="value" stroke="#16a34a" fill="#16a34a" fillOpacity={0.4} />
-              <Legend />
-              <ReTooltip formatter={countTooltipFormatter} />
-            </RadarChart>
-          </ResponsiveContainer>
+        <CardContent className="min-h-72">
+          {yearly.data?.length === 0 ? <EmptyChart /> : <MoodBreakdown counts={distribution} showEmpty />}
         </CardContent>
       </Card>
-
-      {/* Removed Haftalık Kayıt Sayısı (BarChart) per request */}
     </div>
   )
 }
 
-export const MoodCharts = memo(MoodChartsComponent, (prev, next) => prev.userId === next.userId)
+function EmptyChart() {
+  return (
+    <p className="flex h-full min-h-60 items-center justify-center text-center text-muted-foreground">
+      Bu aralıkta kayıt yok.
+    </p>
+  )
+}
 
-
+export const MoodCharts = memo(MoodChartsComponent)

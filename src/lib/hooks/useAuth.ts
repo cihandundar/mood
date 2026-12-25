@@ -1,6 +1,6 @@
 'use client'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase, type User } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 
@@ -20,8 +20,9 @@ export function useAuth() {
           created_at: session.user.created_at,
         })
       }
-      setLoading(false)
-    })
+    }).catch((error) => {
+      console.error('Session could not be loaded:', error)
+    }).finally(() => setLoading(false))
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -52,91 +53,23 @@ export function useSignUp() {
   
   return useMutation({
     mutationFn: async ({ email, password, name }: { email: string; password: string; name: string }) => {
-      try {
-        // Herhangi bir email ile kayıt olmayı dene
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { name },
-            // Email doğrulamasını devre dışı bırak
-            emailRedirectTo: undefined,
-          },
-        })
-        
-        if (error) {
-          // Eğer kullanıcı zaten varsa, giriş yapmayı dene
-          if (error.message.includes('already registered') || error.message.includes('already exists')) {
-            const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-              email,
-              password,
-            })
-            
-            if (signInError) throw signInError
-            return signInData
-          }
-          throw error
-        }
-        
-        // Kayıt başarılıysa, kullanıcıyı otomatik giriş yap
-        if (data.user) {
-          // Email doğrulaması olmadan direkt giriş yap
-          const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-          })
-          
-          if (signInError) {
-            // Giriş başarısızsa, kullanıcıyı bilgilendir
-            console.warn('Auto sign-in failed:', signInError)
-            return data
-          }
-          
-          return signInData
-        }
-        
-        return data
-      } catch (error: unknown) {
-        // Email formatı hatalarını görmezden gel ve devam et
-        const message =
-          error instanceof Error
-            ? error.message
-            : (typeof error === 'object' && error !== null && 'message' in error && typeof (error as { message?: unknown }).message === 'string')
-              ? (error as { message: string }).message
-              : ''
-        if (message.includes('Email address') || message.includes('invalid')) {
-          // Email formatını düzelt ve tekrar dene
-          const sanitizedEmail = email.trim().toLowerCase()
-          const { data, error: retryError } = await supabase.auth.signUp({
-            email: sanitizedEmail,
-            password,
-            options: {
-              data: { name },
-              emailRedirectTo: undefined,
-            },
-          })
-          
-          if (retryError) throw retryError
-          
-          // Tekrar otomatik giriş dene
-          if (data.user) {
-            const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-              email: sanitizedEmail,
-              password,
-            })
-            
-            if (signInError) {
-              console.warn('Auto sign-in failed after retry:', signInError)
-              return data
-            }
-            
-            return signInData
-          }
-          
-          return data
+      const credentials = { email: email.trim().toLowerCase(), password }
+      const { data, error } = await supabase.auth.signUp({
+        ...credentials,
+        options: { data: { name: name.trim() } },
+      })
+
+      if (error) {
+        // Kullanıcı zaten varsa aynı bilgilerle giriş yapmayı dene
+        if (error.message.includes('already registered') || error.message.includes('already exists')) {
+          const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword(credentials)
+          if (!signInError) return signInData
         }
         throw error
       }
+
+      // Email doğrulaması açıksa data.session null döner
+      return data
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['auth'] })
@@ -174,7 +107,6 @@ export function useSignOut() {
       if (error) throw error
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['auth'] })
       queryClient.clear() // Clear all cached data
       // Çıkış sonrası ana sayfaya yönlendir
       if (typeof window !== 'undefined') {

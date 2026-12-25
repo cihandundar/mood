@@ -1,62 +1,66 @@
 "use client"
 
-import { useEffect, useRef, useState } from 'react' 
+import { useEffect, useRef, useState } from 'react'
+import { Volume2, VolumeX } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+
+const TRACKS = [
+  { key: 'forest', label: 'Orman', file: '/sounds/forest.mp3' },
+  { key: 'rain', label: 'Yağmur', file: '/sounds/rain.mp3' },
+  { key: 'river', label: 'Nehir', file: '/sounds/river.mp3' },
+  { key: 'wind', label: 'Rüzgar', file: '/sounds/wind.mp3' },
+  { key: 'waves', label: 'Dalgalar', file: '/sounds/waves.mp3' },
+] as const
+type TrackKey = typeof TRACKS[number]['key']
+const DEFAULT_VOLUME = 0.2
 
 export function NatureSoundToggle() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [isReady, setIsReady] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [volume, setVolume] = useState(0.2)
-  const TRACKS = [
-    { key: 'forest', label: 'Orman', file: '/sounds/forest.mp3', icon: '🌲' },
-    { key: 'rain', label: 'Yağmur', file: '/sounds/rain.mp3', icon: '🌧️' },
-    { key: 'river', label: 'Nehir', file: '/sounds/river.mp3', icon: '🏞️' },
-    { key: 'wind', label: 'Rüzgar', file: '/sounds/wind.mp3', icon: '🌬️' },
-    { key: 'waves', label: 'Dalgalar', file: '/sounds/waves.mp3', icon: '🌊' },
-  ] as const
-  type TrackKey = typeof TRACKS[number]['key']
+  const [volume, setVolume] = useState(DEFAULT_VOLUME)
   const [track, setTrack] = useState<TrackKey>('forest')
 
+  // Create the audio element once; volume and track changes mutate it in place.
   useEffect(() => {
-    const savedTrack = (localStorage.getItem('nature_track') as TrackKey) || 'forest'
-    setTrack(savedTrack)
-    const file = TRACKS.find(t => t.key === savedTrack)?.file || '/sounds/forest.mp3'
-    const audio = new Audio(file)
+    let cancelled = false
+    const storedTrack = localStorage.getItem('nature_track')
+    const initialTrack = TRACKS.find(t => t.key === storedTrack) ?? TRACKS[0]
+    setTrack(initialTrack.key)
+
+    const storedVolume = Number(localStorage.getItem('nature_volume') ?? DEFAULT_VOLUME)
+    const initialVolume = Number.isFinite(storedVolume)
+      ? Math.min(1, Math.max(0, storedVolume))
+      : DEFAULT_VOLUME
+    setVolume(initialVolume)
+
+    const audio = new Audio()
+    audio.preload = 'none' // files are ~40 MB, download only when played
+    audio.src = initialTrack.file
     audio.loop = true
+    audio.volume = initialVolume
     audioRef.current = audio
 
-    try {
-      const savedVol = localStorage.getItem('nature_volume')
-      if (savedVol) {
-        const v = Math.min(1, Math.max(0, Number(savedVol)))
-        setVolume(v)
-        audio.volume = v
-      } else {
-        audio.volume = volume
-      }
-      const savedPlay = localStorage.getItem('nature_playing')
-      if (savedPlay === null || savedPlay === 'true') {
-        // Try autoplay by default on first load or if user enabled it before
-        audio
-          .play()
-          .then(() => {
-            setIsPlaying(true)
-            localStorage.setItem('nature_playing', 'true')
-          })
-          .catch(() => {
-            setIsPlaying(false)
-          })
-      }
-    } finally {
-      setIsReady(true)
+    // Try autoplay by default on first load or if user enabled it before
+    if (localStorage.getItem('nature_playing') !== 'false') {
+      audio
+        .play()
+        .then(() => {
+          if (!cancelled) setIsPlaying(true)
+        })
+        .catch(() => {
+          // autoplay blocked by the browser
+        })
     }
+    setIsReady(true)
 
     return () => {
+      cancelled = true
       audio.pause()
       audioRef.current = null
     }
-  }, [TRACKS, volume])
+  }, [])
 
   const toggle = async () => {
     const audio = audioRef.current
@@ -70,7 +74,7 @@ export function NatureSoundToggle() {
         await audio.play()
         setIsPlaying(true)
         localStorage.setItem('nature_playing', 'true')
-      } catch (e) {
+      } catch {
         // autoplay blocked or other error
       }
     }
@@ -125,68 +129,53 @@ export function NatureSoundToggle() {
   }, [open])
 
   return (
-    <div className="fixed bottom-16 md:bottom-20 right-4 z-50">
-      <div className="relative" ref={containerRef}>
-        <button
-          type="button"
-          disabled={!isReady}
-          onClick={() => setOpen((v) => !v)}
-          onDoubleClick={toggle}
-          className={`shadow-lg rounded-full p-3 md:p-3.5 transition-colors border backdrop-blur bg-white/90 hover:bg-white ${isPlaying ? 'border-emerald-400' : 'border-gray-200'} `}
-          title={isPlaying ? 'Çift tıkla durdur' : 'Çift tıkla başlat'}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-        >
-          <span className="relative inline-flex items-center justify-center">
-            <span className="text-xl">{TRACKS.find(t => t.key === track)?.icon || '🌿'}</span>
-            {isPlaying && (
-              <span className="absolute -right-0.5 -bottom-0.5 block h-2.5 w-2.5 rounded-full bg-emerald-500 border border-white" />
-            )}
-          </span>
-        </button>
+    <div ref={containerRef} className="fixed bottom-20 right-4 z-40 md:bottom-6 md:right-6">
+      <button
+        type="button"
+        disabled={!isReady}
+        onClick={() => setOpen((v) => !v)}
+        className="flex size-12 items-center justify-center rounded-full border bg-card shadow-md hover:border-primary"
+        aria-label={isPlaying ? 'Doğa sesleri, çalıyor' : 'Doğa sesleri, kapalı'}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+      >
+        {isPlaying ? <Volume2 className="size-5 text-primary" /> : <VolumeX className="size-5 text-muted-foreground" />}
+      </button>
 
-        {open && (
-          <div className="absolute right-0 -top-2 translate-y-[-100%] rounded-lg border bg-white/95 shadow-xl p-3 w-56">
-            <div className="flex items-center justify-between mb-2">
-              <div className="text-xs font-medium text-gray-700">Parça</div>
-              <button
-                type="button"
-                onClick={toggle}
-                className="text-xs px-2 py-1 rounded border bg-white hover:bg-gray-50"
-              >
-                {isPlaying ? 'Durdur' : 'Başlat'}
-              </button>
-            </div>
-            <select
-              value={track}
-              onChange={(e) => changeTrack(e.target.value as TrackKey)}
-              className="w-full border rounded px-2 py-1 text-sm mb-3 bg-white"
-            >
-              {TRACKS.map(t => (
-                <option key={t.key} value={t.key}>{t.label}</option>
-              ))}
-            </select>
-
-            <div className="text-xs font-medium text-gray-700 mb-2">Ses Seviyesi</div>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={volume}
-              onChange={(e) => changeVolume(Number(e.target.value))}
-              className="h-2 w-full"
-            />
-            <div className="mt-2 flex justify-between text-[11px] text-gray-500">
-              <span>0</span>
-              <span>{Math.round(volume * 100)}%</span>
-              <span>100</span>
-            </div>
+      {open && (
+        <div role="dialog" aria-label="Doğa sesleri" className="absolute bottom-full right-0 mb-3 w-64 rounded-2xl border bg-card p-4 shadow-lg">
+          <div className="mb-4 flex items-center justify-between">
+            <span className="font-display font-semibold">Doğa sesleri</span>
+            <Button size="sm" variant={isPlaying ? 'outline' : 'default'} onClick={toggle}>
+              {isPlaying ? 'Durdur' : 'Başlat'}
+            </Button>
           </div>
-        )}
-      </div>
+          <select
+            aria-label="Ses"
+            value={track}
+            onChange={(e) => changeTrack(e.target.value as TrackKey)}
+            className="mb-4 h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
+          >
+            {TRACKS.map(t => (
+              <option key={t.key} value={t.key}>{t.label}</option>
+            ))}
+          </select>
+          <label htmlFor="nature-volume" className="flex justify-between text-sm">
+            Ses seviyesi
+            <span className="tabular-nums">%{Math.round(volume * 100)}</span>
+          </label>
+          <input
+            id="nature-volume"
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={volume}
+            onChange={(e) => changeVolume(Number(e.target.value))}
+            className="mt-2 w-full"
+          />
+        </div>
+      )}
     </div>
   )
 }
-
-

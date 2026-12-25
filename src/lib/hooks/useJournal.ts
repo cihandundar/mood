@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { getDayRange } from '@/lib/date'
 
 export type JournalEntry = {
   id: string
@@ -25,6 +26,8 @@ export function useAddJournal() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['journal'] })
+      queryClient.invalidateQueries({ queryKey: ['journal-by-date'] })
+      queryClient.invalidateQueries({ queryKey: ['mood-history', 'month'] })
     },
   })
 }
@@ -52,12 +55,13 @@ export function useJournalsByDate(userId: string, date: string) {
     queryKey: ['journal-by-date', userId, date],
     queryFn: async () => {
       if (!userId || !date) return [] as JournalEntry[]
+      const { start, end } = getDayRange(date)
       const { data, error } = await supabase
         .from('journal_entries')
         .select('*')
         .eq('user_id', userId)
-        .gte('created_at', `${date}T00:00:00`)
-        .lte('created_at', `${date}T23:59:59`)
+        .gte('created_at', start)
+        .lt('created_at', end)
         .order('created_at', { ascending: true })
       if (error) throw error
       return (data || []) as JournalEntry[]

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useSignIn } from '@/lib/hooks/useAuth'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { AuthLayout } from '@/components/auth-layout'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import Link from 'next/link'
@@ -27,70 +27,58 @@ export default function SignIn() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-green-100 p-8">
-      <div className="max-w-md mx-auto mt-20">
-        <Card className="bg-white/90 backdrop-blur-md border-green-200 shadow-xl">
-          <CardHeader className="text-center">
-            <div className="text-4xl mb-2">🌟</div>
-            <CardTitle className="text-2xl text-gray-900">Giriş Yap</CardTitle>
-            <CardDescription className="text-gray-600">
-              Hesabınıza giriş yapın
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-gray-700">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="ornek@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="bg-white border-green-200 text-gray-900 placeholder:text-gray-500 focus:border-green-400 focus:ring-green-400"
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-gray-700">Şifre</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="bg-white border-green-200 text-gray-900 placeholder:text-gray-500 focus:border-green-400 focus:ring-green-400"
-                />
-              </div>
+    <AuthLayout
+      title="Tekrar hoş geldin"
+      description="Kaldığın yerden devam etmek için giriş yap."
+      footer={
+        <>
+          Hesabın yok mu?{' '}
+          <Link href="/auth/signup" className="font-medium text-primary underline underline-offset-4">Kayıt ol</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            autoComplete="email"
+            type="email"
+            placeholder="ornek@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="password">Şifre</Label>
+          <Input
+            id="password"
+            autoComplete="current-password"
+            type="password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-              <Button 
-                type="submit" 
-                className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3"
-                disabled={signIn.isPending}
-              >
-                {signIn.isPending ? 'Giriş yapılıyor...' : '🚀 Giriş Yap'}
-              </Button>
+        <Button 
+          type="submit" 
+          size="lg"
+          className="w-full"
+          disabled={signIn.isPending}
+        >
+          {signIn.isPending ? 'Giriş yapılıyor...' : 'Giriş yap'}
+        </Button>
 
-              {signIn.isError && (
-                <p className="text-red-500 text-sm text-center">
-                  Giriş başarısız. Email ve şifrenizi kontrol edin.
-                </p>
-              )}
-            </form>
-
-            <div className="mt-6 text-center">
-              <p className="text-sm text-gray-600">
-                Hesabınız yok mu?{' '}
-                <Link href="/auth/signup" className="text-green-600 hover:text-green-500 hover:underline">
-                  ✨ Kayıt olun
-                </Link>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        {signIn.isError && (
+          <p className="text-sm text-destructive" role="alert">
+            Giriş başarısız. Email ve şifreni kontrol et.
+          </p>
+        )}
+      </form>
+    </AuthLayout>
   )
 }
