@@ -34,7 +34,7 @@ export function Modal({ title, description, onClose, className, children }: Prop
         if (e.target === e.currentTarget) onClose()
       }}
       className={cn(
-        'm-auto max-h-[88dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl bg-card text-card-foreground backdrop:bg-[#14261f]/55',
+        'm-auto max-h-[88dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl bg-popover text-popover-foreground shadow-2xl ring-1 ring-white/10 backdrop:bg-black/65 backdrop:backdrop-blur-sm',
         className
       )}
     >

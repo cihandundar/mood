@@ -1,4 +1,4 @@
-import { MoodCharacter } from '@/components/mood-character'
+import { MoodForm } from '@/components/mood-form'
 import { moodStyle } from '@/components/mood-visuals'
 import type { JournalEntry } from '@/lib/hooks/useJournal'
 import { getMood } from '@/lib/hooks/useMood'
@@ -6,9 +6,9 @@ import { getMood } from '@/lib/hooks/useMood'
 export function JournalEntryCard({ entry, showDate = false }: { entry: JournalEntry; showDate?: boolean }) {
   const date = new Date(entry.created_at)
   return (
-    <article style={moodStyle(entry.mood_type)} className="mood-tint group rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1.5 hover:-rotate-1">
+    <article style={moodStyle(entry.mood_type)} className="mood-tint group rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1">
       <header className="flex items-center gap-3">
-        <MoodCharacter type={entry.mood_type} live className="size-12" />
+        <MoodForm type={entry.mood_type} className="size-12" />
         <div>
           <h3 className="font-semibold leading-tight">{getMood(entry.mood_type).label}</h3>
           <time dateTime={entry.created_at} className="text-sm text-muted-foreground">

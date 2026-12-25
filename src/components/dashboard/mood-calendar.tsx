@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { LiveCharacter } from '@/components/live-character'
-import { MoodCharacter } from '@/components/mood-character'
+import { MoodOrb } from '@/components/mood-orb'
+import { MoodForm } from '@/components/mood-form'
 import { MoodBar, MoodLegend, moodStyle } from '@/components/mood-visuals'
 import { Button } from '@/components/ui/button'
 import { getDateKey } from '@/lib/date'
@@ -75,7 +75,7 @@ export function MoodCalendar({ userId, onSelectDay }: { userId: string; onSelect
               >
                 {mood ? (
                   <span className="animate-mood-in" style={{ animationDelay: `${i * 22}ms` }}>
-                    <MoodCharacter type={mood} className="size-9 transition-transform duration-300 ease-[cubic-bezier(0.2,1.8,0.4,1)] group-hover:rotate-12 group-hover:scale-125 sm:size-14" />
+                    <MoodForm type={mood} className="size-9 transition-transform duration-300 group-hover:scale-125 sm:size-16" />
                   </span>
                 ) : (
                   <span className="flex size-9 items-center justify-center sm:size-14">
@@ -116,7 +116,7 @@ function MonthSummary({ totals, total }: { totals: Record<string, number>; total
   const dominant = getDominantMood(totals)
   return (
     <div style={moodStyle(dominant)}>
-      <LiveCharacter type={dominant} className="mx-auto size-36" />
+      <MoodOrb type={dominant} className="mx-auto size-52" />
       <h2 className="mt-4 text-center text-xl font-semibold">Bu ay en çok {getMood(dominant).label}</h2>
       <p className="mb-5 mt-1 text-center text-sm text-muted-foreground">{total} kayıt</p>
       <MoodBar counts={totals} className="mb-4 h-4" />

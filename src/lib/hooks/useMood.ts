@@ -6,14 +6,14 @@ import { getDateKey, getDayRange, parseDateKey } from '@/lib/date'
 
 // Mood types and emojis
 export const MOOD_TYPES = {
-  happy: { emoji: '😊', label: 'Mutlu', color: '#f2a600', accent: '#ff7fa5' },
-  excited: { emoji: '🤩', label: 'Heyecanlı', color: '#f47230', accent: '#ffd23f' },
-  calm: { emoji: '😌', label: 'Sakin', color: '#00b894', accent: '#5fb8ff' },
-  sad: { emoji: '😢', label: 'Üzgün', color: '#257de0', accent: '#9a86ff' },
-  angry: { emoji: '😠', label: 'Kızgın', color: '#ec4647', accent: '#ffa63d' },
-  stressed: { emoji: '😰', label: 'Stresli', color: '#6a4ce2', accent: '#ff74c4' },
-  tired: { emoji: '😴', label: 'Yorgun', color: '#ee7fac', accent: '#ab8cff' },
-  neutral: { emoji: '😐', label: 'Nötr', color: '#8b9691', accent: '#b7c9d6' },
+  happy: { emoji: '😊', label: 'Mutlu', color: '#d28e05', accent: '#ffd76a' },
+  excited: { emoji: '🤩', label: 'Heyecanlı', color: '#e76624', accent: '#ffb03a' },
+  calm: { emoji: '😌', label: 'Sakin', color: '#00a888', accent: '#6fd3ff' },
+  sad: { emoji: '😢', label: 'Üzgün', color: '#338ced', accent: '#8f8bff' },
+  angry: { emoji: '😠', label: 'Kızgın', color: '#eb6263', accent: '#ff9a4d' },
+  stressed: { emoji: '😰', label: 'Stresli', color: '#9887ef', accent: '#ff7fd0' },
+  tired: { emoji: '😴', label: 'Yorgun', color: '#e24d8b', accent: '#a98bff' },
+  neutral: { emoji: '😐', label: 'Nötr', color: '#8b9691', accent: '#cfd9e2' },
 } as const
 
 export type MoodType = keyof typeof MOOD_TYPES
@@ -24,9 +24,11 @@ export const MOOD_BAR_ORDER: MoodType[] = [
   'sad', 'excited', 'calm', 'happy', 'tired', 'stressed', 'angry', 'neutral',
 ]
 
-// Most frequent mood; expects at least one entry.
+// Most frequent mood; expects at least one entry. Ties go to the first in
+// MOOD_TYPES so every screen shows the same mood.
 export function getDominantMood(counts: Record<string, number>): string {
-  return Object.entries(counts).reduce((a, b) => (b[1] > a[1] ? b : a))[0]
+  const order = Object.keys(MOOD_TYPES)
+  return Object.keys(counts).sort((a, b) => counts[b] - counts[a] || order.indexOf(a) - order.indexOf(b))[0]
 }
 
 const UNKNOWN_MOOD = { emoji: '😐', label: 'Bilinmiyor', color: '#8b9691', accent: '#b7c9d6' }
@@ -162,9 +164,7 @@ export function useDailySummary(userId: string, date: string) {
         totalIntensity += entry.intensity
       })
       
-      const dominantMood = Object.entries(moodCounts).reduce((a, b) => 
-        moodCounts[a[0]] > moodCounts[b[0]] ? a : b
-      )[0]
+      const dominantMood = getDominantMood(moodCounts)
       
       return {
         date,
@@ -257,16 +257,14 @@ export function useMoodSummaryByDate(userId: string, date: string) {
       })
       
       // En çok seçilen mood'u bul
-      const mostFrequentMood = Object.entries(moodCounts).reduce((a, b) => 
-        moodCounts[a[0]] > moodCounts[b[0]] ? a : b
-      )
+      const mostFrequentMood = getDominantMood(moodCounts)
       
       return {
         date,
         totalMoods: data.length,
         moodCounts,
-        mostFrequentMood: mostFrequentMood[0],
-        mostFrequentCount: mostFrequentMood[1],
+        mostFrequentMood,
+        mostFrequentCount: moodCounts[mostFrequentMood],
         moods: data
       }
     },

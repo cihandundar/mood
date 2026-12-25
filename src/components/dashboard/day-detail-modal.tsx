@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { Modal } from '@/components/modal'
-import { MoodCharacter } from '@/components/mood-character'
+import { MoodForm } from '@/components/mood-form'
 import { MoodBreakdown } from '@/components/mood-visuals'
 import { CheckInMeters } from '@/components/dashboard/checkins-section'
 import { JournalEntryCard } from '@/components/dashboard/journal-entry-card'
@@ -37,7 +37,7 @@ export function DayDetailModal({ date, userId, onClose }: { date: string; userId
         {summary && (
           <>
             <section>
-              <MoodCharacter type={summary.mostFrequentMood} live effects className="mx-auto mb-5 mt-4 size-32" />
+              <MoodForm type={summary.mostFrequentMood} live className="mx-auto mb-5 mt-4 size-32" />
               <h3 className="mb-3 font-semibold">Dağılım</h3>
               <MoodBreakdown counts={summary.moodCounts} />
             </section>
@@ -49,7 +49,7 @@ export function DayDetailModal({ date, userId, onClose }: { date: string; userId
                     <time dateTime={mood.created_at} className="w-12 text-muted-foreground tabular-nums">
                       {new Date(mood.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
                     </time>
-                    <MoodCharacter type={mood.mood_type} className="size-8" />
+                    <MoodForm type={mood.mood_type} className="size-8" />
                     {getMood(mood.mood_type).label}
                     <span className="ml-auto text-muted-foreground tabular-nums">{mood.intensity}/10</span>
                   </li>

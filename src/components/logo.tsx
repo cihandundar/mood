@@ -1,10 +1,10 @@
 import Link from 'next/link'
-import { MoodCharacter } from '@/components/mood-character'
+import { MoodForm } from '@/components/mood-form'
 
 export function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
-      <MoodCharacter type="happy" live className="size-8" />
+      <MoodForm type="calm" className="size-8" />
       Mood Tracker
     </Link>
   )

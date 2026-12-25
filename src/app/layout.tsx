@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/lib/providers";
 import { NatureSoundToggle } from "@/components/nature-sound-toggle";
-
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin", "latin-ext"],
-});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="tr">
       <body
-        className={`${bricolage.variable} ${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Providers>{children}</Providers>
         <NatureSoundToggle />

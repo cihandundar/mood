@@ -19,7 +19,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-bricolage);
+  --font-display: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -57,25 +57,26 @@
 }
 
 :root {
+  color-scheme: dark;
   --radius: 0.75rem;
-  --background: #eef3f0;
-  --foreground: #14261f;
-  --card: #ffffff;
-  --card-foreground: #14261f;
-  --popover: oklch(1 0 0);
-  --popover-foreground: #14261f;
-  --primary: #14261f;
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: #e4ece8;
-  --secondary-foreground: #14261f;
-  --muted: #e4ece8;
-  --muted-foreground: #55675f;
-  --accent: #e4ece8;
-  --accent-foreground: #14261f;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #d5dfda;
-  --input: #b9c8c1;
-  --ring: #14261f;
+  --background: #0b0d12;
+  --foreground: #f4f5f7;
+  --card: rgb(16 19 26 / 0.8);
+  --card-foreground: #f4f5f7;
+  --popover: #161a22;
+  --popover-foreground: #f4f5f7;
+  --primary: #f4f5f7;
+  --primary-foreground: #0b0d12;
+  --secondary: rgb(255 255 255 / 0.12);
+  --secondary-foreground: #f4f5f7;
+  --muted: rgb(255 255 255 / 0.1);
+  --muted-foreground: #b9c0cb;
+  --accent: rgb(255 255 255 / 0.12);
+  --accent-foreground: #f4f5f7;
+  --destructive: #ff9088;
+  --border: rgb(255 255 255 / 0.13);
+  --input: rgb(255 255 255 / 0.24);
+  --ring: #f4f5f7;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -140,26 +141,27 @@
   }
   input[type='range'] {
     appearance: none;
-    height: 1.25rem;
+    height: 0.75rem;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--mood-accent, #b7c9d6), var(--mood, #14261f));
     cursor: grab;
   }
   input[type='range']::-webkit-slider-thumb {
     appearance: none;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2rem;
+    height: 2rem;
     border-radius: 999px;
-    border: 5px solid var(--foreground);
-    background: white;
+    border: 0;
+    background: radial-gradient(circle at 35% 28%, #ffffff, #c9ced8 70%, #8f96a3);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
     transition: transform 0.2s cubic-bezier(0.2, 1.8, 0.4, 1);
   }
   input[type='range']::-moz-range-thumb {
     width: 1.75rem;
     height: 1.75rem;
     border-radius: 999px;
-    border: 5px solid var(--foreground);
-    background: white;
+    border: 0;
+    background: #ffffff;
   }
   input[type='range']:active::-webkit-slider-thumb {
     transform: scale(1.25);
@@ -168,8 +170,11 @@
     outline: 3px solid var(--ring);
     outline-offset: 6px;
   }
+  option {
+    background: var(--popover);
+  }
   dialog[open] {
-    animation: pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+    animation: pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   dialog[open]::backdrop {
     animation: fade 0.25s;
@@ -187,44 +192,30 @@
   }
 }
 
-/* Set --mood to a mood color; the surface is a light tint that keeps dark text readable. */
+/* Set --mood to a mood color; the surface is a dark tint that keeps light text readable. */
 @utility mood-tint {
-  background-color: color-mix(in oklab, var(--mood) 16%, white);
+  background-color: color-mix(in oklab, var(--mood) 24%, rgb(16 19 26 / 0.62));
 }
 
 @utility animate-mood-in {
-  animation: mood-in 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
-}
-@utility animate-poke {
-  animation: poke 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-@utility animate-pop {
-  animation: pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+  animation: mood-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 @utility animate-rise {
-  animation: rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-}
-@utility animate-word {
-  animation: word 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 @utility animate-grow {
   transform-origin: left;
-  animation: grow 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  animation: grow 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-@utility animate-marquee {
-  animation: marquee 32s linear infinite;
+@utility animate-float {
+  animation: float 5s ease-in-out infinite;
 }
 
-@keyframes mood-in { from { transform: scale(0.3) rotate(-25deg); } }
-@keyframes poke {
-  25% { transform: scale(1.25, 0.65); }
-  55% { transform: scale(0.85, 1.2) translateY(-12%); }
-}
-@keyframes pop { from { opacity: 0; transform: scale(0.8) translateY(12px); } }
-@keyframes rise { from { opacity: 0; transform: translateY(36px); } }
-@keyframes word { from { opacity: 0; transform: translateY(60%) rotate(8deg); } }
+@keyframes mood-in { from { opacity: 0; transform: scale(0.6); } }
+@keyframes pop { from { opacity: 0; transform: perspective(900px) rotateX(-12deg) translateY(24px) scale(0.96); } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes grow { from { transform: scaleX(0); } }
-@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes float { 50% { transform: translateY(-6%) rotate(4deg); } }
 @keyframes fade { from { opacity: 0; } }
 
 @layer components {
@@ -232,106 +223,75 @@
   .mood-scene {
     position: relative;
     isolation: isolate;
-    transition: --mood 0.8s, --mood-accent 0.8s;
+    transition: --mood 1.2s, --mood-accent 1.2s;
   }
 
   .mood-backdrop {
-    background: color-mix(in oklab, var(--mood) 48%, white);
+    background: linear-gradient(
+      160deg,
+      color-mix(in oklab, var(--mood) 30%, #0b0d12),
+      color-mix(in oklab, var(--mood) 9%, #0b0d12) 65%
+    );
   }
   .mood-blob {
     position: absolute;
-    width: 75vmax;
-    height: 75vmax;
+    width: 80vmax;
+    height: 80vmax;
     border-radius: 50%;
     background: radial-gradient(closest-side, var(--blob), transparent);
     will-change: transform;
   }
   .mood-blob-1 {
-    --blob: color-mix(in oklab, var(--mood-accent) 75%, white);
+    --blob: color-mix(in oklab, var(--mood) 42%, transparent);
     top: -30vmax;
-    left: -20vmax;
-    animation: drift 17s ease-in-out infinite alternate;
+    right: -20vmax;
+    animation: drift 23s ease-in-out infinite alternate;
   }
   .mood-blob-2 {
-    --blob: color-mix(in oklab, var(--mood) 72%, white);
-    right: -25vmax;
-    bottom: -30vmax;
-    animation: drift 21s ease-in-out infinite alternate-reverse;
-  }
-  .mood-blob-3 {
-    --blob: rgb(255 255 255 / 0.65);
-    width: 45vmax;
-    height: 45vmax;
-    top: 25%;
-    left: 35%;
-    animation: drift 13s ease-in-out infinite alternate;
+    --blob: color-mix(in oklab, var(--mood-accent) 20%, transparent);
+    left: -35vmax;
+    bottom: -40vmax;
+    animation: drift 29s ease-in-out infinite alternate-reverse;
   }
   @keyframes drift {
-    to { transform: translate(22vmax, 14vmax) scale(1.25); }
+    to { transform: translate(14vmax, 12vmax) scale(1.2); }
   }
 
-  /* Characters. --tempo below 1 speeds them up. */
-  .mood-live { transform-origin: 50% 90%; }
-  .mood-live .mood-body { transform-origin: 50px 50px; }
-  .mood-live .mood-face {
-    transform: translate(var(--gaze-x, 0), var(--gaze-y, 0));
-    transition: transform 0.12s ease-out;
+  /* Soft light and contact shadow behind a 3D form. */
+  .orb-glow {
+    position: absolute;
+    inset: -8%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--mood) 45%, transparent), transparent);
   }
-  .mood-live .mood-eyes {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: blink 4.2s infinite;
+  .orb-glow::after {
+    content: '';
+    position: absolute;
+    inset: auto 28% 6%;
+    height: 9%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
   }
-  .mood-live-happy { animation: bob calc(1.6s * var(--tempo, 1)) ease-in-out infinite; }
-  .mood-live-happy .mood-body { animation: spin 16s linear infinite; }
-  .mood-live-excited { animation: jump calc(0.95s * var(--tempo, 1)) cubic-bezier(0.3, 0, 0.4, 1) infinite; }
-  .mood-live-calm { animation: breathe calc(4.5s * var(--tempo, 1)) ease-in-out infinite; }
-  .mood-live-sad { animation: sway calc(3.4s * var(--tempo, 1)) ease-in-out infinite; }
-  .mood-live-angry { animation: rage calc(1.3s * var(--tempo, 1)) linear infinite; }
-  .mood-live-angry .mood-body { animation: throb calc(0.65s * var(--tempo, 1)) ease-in-out infinite alternate; }
-  .mood-live-stressed { animation: jitter calc(0.4s * var(--tempo, 1)) linear infinite; }
-  .mood-live-stressed .mood-body { animation: spin 7s linear infinite reverse; }
-  .mood-live-tired { animation: slump calc(4s * var(--tempo, 1)) ease-in-out infinite; }
-  .mood-live-neutral { animation: tilt calc(5s * var(--tempo, 1)) ease-in-out infinite; }
 
-  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-  @keyframes bob { 0%, 100% { transform: scale(1.04, 0.96); } 50% { transform: translateY(-7%) scale(0.98, 1.03); } }
-  @keyframes jump {
-    0%, 100% { transform: scale(1.1, 0.88); }
-    45% { transform: translateY(-20%) scale(0.95, 1.08) rotate(7deg); }
-    55% { transform: translateY(-20%) scale(0.95, 1.08) rotate(-7deg); }
+  .bg-card {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 24px 60px -30px rgb(0 0 0 / 0.7);
   }
-  @keyframes breathe { 0%, 100% { transform: scale(0.96); } 50% { transform: scale(1.05); } }
-  @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(2%); } }
-  @keyframes rage {
-    0%, 60%, 100% { transform: none; }
-    65%, 75%, 85%, 95% { transform: translateX(-3%) rotate(-3deg); }
-    70%, 80%, 90% { transform: translateX(3%) rotate(3deg); }
-  }
-  @keyframes throb { to { transform: scale(1.08) rotate(6deg); } }
-  @keyframes jitter {
-    0%, 100% { transform: translate(0, 0); }
-    25% { transform: translate(1.5%, -1.5%) rotate(1.5deg); }
-    50% { transform: translate(-1.5%, 1%) rotate(-1.5deg); }
-    75% { transform: translate(1%, 1.5%); }
-  }
-  @keyframes slump { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.08, 0.86); } }
-  @keyframes tilt { 0%, 40%, 100% { transform: none; } 50%, 80% { transform: rotate(8deg); } }
 
-  .mood-tear, .mood-steam, .mood-sparkle, .mood-snore {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: tear 1.6s ease-in infinite backwards;
+  .tilt {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 30px 60px -30px rgb(0 0 0 / 0.8);
   }
-  .mood-steam { animation-name: steam; }
-  .mood-sparkle { animation: sparkle 1.2s ease-in-out infinite backwards; }
-  .mood-snore { animation: snore 3s ease-out infinite backwards; }
-  .mood-delay { animation-delay: 0.7s; }
-  .mood-snore.mood-delay { animation-delay: 1.5s; }
-  @keyframes tear { 0% { transform: scale(0); } 30% { transform: scale(1); opacity: 1; } 100% { transform: translateY(42px); opacity: 0; } }
-  @keyframes steam { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: translateY(-24px) scale(1.8); opacity: 0; } }
-  @keyframes sparkle { 0%, 100% { transform: scale(0) rotate(0); } 50% { transform: scale(1) rotate(90deg); } }
-  @keyframes snore { 0% { transform: scale(0.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(18px, -30px) scale(1.7); opacity: 0; } }
+  .tilt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(24rem circle at var(--shine-x, 20%) var(--shine-y, 0%), rgb(255 255 255 / 0.14), transparent);
+    pointer-events: none;
+  }
 
   /* Scroll-driven reveals; browsers without support simply show the content. */
   @supports (animation-timeline: view()) {
@@ -339,7 +299,7 @@
       .reveal {
         animation: rise linear backwards;
         animation-timeline: view();
-        animation-range: entry 0% entry 70%;
+        animation-range: entry 0% entry 80%;
       }
       .reveal-grow {
         transform-origin: left;

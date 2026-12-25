@@ -134,7 +134,7 @@ export function NatureSoundToggle() {
         type="button"
         disabled={!isReady}
         onClick={() => setOpen((v) => !v)}
-        className="flex size-12 items-center justify-center rounded-full border bg-card shadow-md hover:border-primary"
+        className="flex size-12 items-center justify-center rounded-full border bg-popover shadow-md hover:border-primary"
         aria-label={isPlaying ? 'Doğa sesleri, çalıyor' : 'Doğa sesleri, kapalı'}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -143,7 +143,7 @@ export function NatureSoundToggle() {
       </button>
 
       {open && (
-        <div role="dialog" aria-label="Doğa sesleri" className="absolute bottom-full right-0 mb-3 w-64 rounded-2xl border bg-card p-4 shadow-lg">
+        <div role="dialog" aria-label="Doğa sesleri" className="absolute bottom-full right-0 mb-3 w-64 rounded-2xl border bg-popover p-4 shadow-lg">
           <div className="mb-4 flex items-center justify-between">
             <span className="font-display font-semibold">Doğa sesleri</span>
             <Button size="sm" variant={isPlaying ? 'outline' : 'default'} onClick={toggle}>

@@ -91,8 +91,8 @@ function MoodChartsComponent({ userId, weeklyDays = 7, yearlyDays = 365 }: Props
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={16} tick={{ fill: 'var(--muted-foreground)', fontSize: 13 }} />
                 <YAxis domain={[0, 10]} ticks={[0, 5, 10]} width={28} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 13 }} />
-                <ReTooltip formatter={avgTooltipFormatter} contentStyle={{ borderRadius: 12, borderColor: 'var(--border)' }} itemStyle={{ color: 'var(--foreground)' }} />
-                <Line type="monotone" dataKey="average" stroke="var(--primary)" strokeWidth={2} connectNulls dot={{ r: 4, fill: 'var(--primary)', stroke: 'var(--card)', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                <ReTooltip formatter={avgTooltipFormatter} contentStyle={{ borderRadius: 12, borderColor: 'var(--border)', background: 'var(--popover)' }} itemStyle={{ color: 'var(--foreground)' }} />
+                <Line type="monotone" dataKey="average" stroke="var(--mood-accent, var(--primary))" strokeWidth={2} connectNulls dot={{ r: 4, fill: 'var(--mood-accent, var(--primary))', stroke: 'var(--popover)', strokeWidth: 2 }} activeDot={{ r: 6 }} />
               </LineChart>
             </ResponsiveContainer>
           )}

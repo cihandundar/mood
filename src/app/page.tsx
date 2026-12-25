@@ -6,11 +6,10 @@ import { getMood, useAddMood, useTodayMoods, MOOD_TYPES, type MoodType } from '@
 import { AppShell } from '@/components/app-shell'
 import { FeaturesSection } from '@/components/features-section'
 import { HeroSection } from '@/components/hero-section'
-import { LiveCharacter } from '@/components/live-character'
+import { MoodOrb } from '@/components/mood-orb'
 import { MoodBackdrop } from '@/components/mood-backdrop'
-import { MoodPit } from '@/components/mood-pit'
+import { MoodField } from '@/components/mood-field'
 import { moodStyle } from '@/components/mood-visuals'
-import { burst } from '@/lib/burst'
 import { MoodPicker } from '@/components/mood-picker'
 import { PageLoading } from '@/components/page-loading'
 import { Button } from '@/components/ui/button'
@@ -22,6 +21,7 @@ export default function Home() {
   const addMood = useAddMood()
   const { data: todayMoods } = useTodayMoods(user?.id || '')
   const [picked, setPicked] = useState<MoodType | null>(null)
+  const [pulses, setPulses] = useState(0)
   const [intensity, setIntensity] = useState(DEFAULT_INTENSITY)
 
   // Until something is picked, start from the latest mood of the day.
@@ -33,14 +33,13 @@ export default function Home() {
     counts[mood.mood_type] = (counts[mood.mood_type] || 0) + 1
   }
 
-  const pitItems = useMemo(
+  const fieldItems = useMemo(
     () => (todayMoods ?? []).slice(0, 40).map((mood) => ({ id: mood.id, type: mood.mood_type })),
     [todayMoods]
   )
 
-  const handleSave = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleSave = () => {
     if (!user) return
-    const box = e.currentTarget.getBoundingClientRect()
     addMood.mutate(
       {
         user_id: user.id,
@@ -51,7 +50,7 @@ export default function Home() {
       },
       {
         onSuccess: () => {
-          burst(box.left + box.width / 2, box.top, selected)
+          setPulses((n) => n + 1)
           setIntensity(DEFAULT_INTENSITY)
         },
       }
@@ -79,15 +78,13 @@ export default function Home() {
     >
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="flex flex-col items-center text-center">
-          <div className="flex size-64 items-center justify-center sm:size-96">
-            <div
-              className="size-full transition-transform duration-500 ease-[cubic-bezier(0.2,1.8,0.4,1)]"
-              style={{ transform: `scale(${0.55 + intensity * 0.04})` }}
-            >
-              <LiveCharacter type={selected} tempo={1.5 - intensity * 0.1} className="size-full" />
-            </div>
-          </div>
-          <p key={selected} className="animate-word font-display text-5xl font-bold tracking-tight sm:text-6xl" aria-live="polite">
+          <MoodOrb
+            type={selected}
+            energy={0.5 + intensity * 0.1}
+            pulseKey={pulses}
+            className="aspect-square w-full max-w-72 cursor-pointer sm:max-w-[28rem]"
+          />
+          <p key={selected} className="animate-rise text-4xl font-medium tracking-[-0.04em] sm:text-5xl" aria-live="polite">
             {MOOD_TYPES[selected].label}
           </p>
         </div>
@@ -133,13 +130,13 @@ export default function Home() {
         </div>
       </div>
 
-      {pitItems.length > 0 && (
-        <section className="mt-10 rounded-[2rem] bg-card pt-6">
-          <h2 className="px-6 text-2xl font-bold">Bugünün kavanozu</h2>
+      {fieldItems.length > 0 && (
+        <section className="mt-10 rounded-3xl bg-card pt-6">
+          <h2 className="px-6 text-2xl font-medium">Bugün biriktirdiklerin</h2>
           <p className="px-6 text-muted-foreground">
-            Bugün {pitItems.length} duygu biriktirdin. Tutup fırlatabilirsin.
+            {fieldItems.length} kayıt. Tutup hareket ettirebilirsin.
           </p>
-          <MoodPit items={pitItems} size={72} className="h-52" />
+          <MoodField items={fieldItems} className="h-64" />
         </section>
       )}
     </AppShell>

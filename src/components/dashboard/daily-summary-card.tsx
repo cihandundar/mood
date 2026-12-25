@@ -1,4 +1,4 @@
-import { LiveCharacter } from '@/components/live-character'
+import { MoodOrb } from '@/components/mood-orb'
 import { MoodBreakdown, moodStyle } from '@/components/mood-visuals'
 import { getMood } from '@/lib/hooks/useMood'
 import type { DailyMoodSummary } from '@/lib/supabase'
@@ -24,9 +24,9 @@ export function DailySummaryCard({ summary }: { summary: DailyMoodSummary }) {
       style={moodStyle(summary.dominant_mood)}
       className="grid items-center gap-8 rounded-3xl bg-card p-6 sm:p-8 md:grid-cols-[auto_1fr] md:gap-12"
     >
-      <LiveCharacter type={summary.dominant_mood} className="mx-auto size-44 sm:size-60" />
+      <MoodOrb type={summary.dominant_mood} className="mx-auto size-56 sm:size-72" />
       <div>
-        <h2 className="text-4xl font-bold tracking-tight">Bugün en çok {mood.label}</h2>
+        <h2 className="text-4xl font-medium tracking-tight">Bugün en çok {mood.label}</h2>
         <p className="mt-2 text-lg">{getMoodInsight(summary.dominant_mood)}</p>
         <p className="mb-6 mt-2 text-muted-foreground">
           {summary.total_entries} kayıt, ortalama yoğunluk{' '}

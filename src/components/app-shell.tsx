@@ -60,7 +60,7 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
           <Logo />
           <nav
             aria-label="Ana menü"
-            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] flex rounded-3xl bg-card p-1.5 shadow-xl shadow-black/10 md:static md:gap-1 md:rounded-full md:shadow-none"
+            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] flex rounded-3xl bg-popover/95 p-1.5 shadow-xl shadow-black/40 md:static md:gap-1 md:rounded-full md:bg-card"
           >
             {NAV.map(({ href, label, icon: Icon }) => {
               const active = pathname === href
@@ -70,7 +70,7 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
                   href={href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-medium transition-[background-color,color,transform] hover:-translate-y-0.5 active:scale-90 md:flex-none md:rounded-full md:px-4 md:text-sm',
+                    'flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-medium transition-colors md:flex-none md:rounded-full md:px-4 md:text-sm',
                     active
                       ? 'bg-foreground text-background'
                       : 'text-muted-foreground hover:text-foreground'
@@ -82,7 +82,7 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
               )
             })}
           </nav>
-          <Button variant="ghost" className="hover:bg-white/50" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+          <Button variant="ghost" className="hover:bg-white/10" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
             <LogOut aria-hidden="true" />
             {signOut.isPending ? 'Çıkılıyor...' : 'Çıkış yap'}
           </Button>
@@ -92,7 +92,7 @@ export function AppShell({ user, loading, title, description, mood, actions, chi
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 pb-8 pt-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="animate-rise text-4xl font-bold tracking-tight md:text-6xl">{title}</h1>
+            <h1 className="animate-rise text-4xl font-medium tracking-[-0.04em] md:text-6xl">{title}</h1>
             {description && <p className="mt-2">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

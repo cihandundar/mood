@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { MOOD_BAR_ORDER, getMood } from '@/lib/hooks/useMood'
-import { MoodCharacter } from '@/components/mood-character'
+import { MoodForm } from '@/components/mood-form'
 import { cn } from '@/lib/utils'
 
 export function moodStyle(type: string): CSSProperties {
@@ -71,7 +71,7 @@ export function MoodBreakdown({ counts, showEmpty = false }: { counts: Counts; s
           className="grid grid-cols-[6.5rem_1fr_4.5rem] items-center gap-3 text-sm"
         >
           <span className="flex items-center gap-2">
-            <MoodCharacter type={item.type} className="size-6" />
+            <MoodForm type={item.type} className="size-6" />
             {item.label}
           </span>
           <span className="h-3">
