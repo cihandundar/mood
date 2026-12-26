@@ -31,6 +31,11 @@ export function HeroSection({ mood, onMoodChange }: Props) {
       <div className="flex min-h-dvh flex-col">
         <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-8">
           <Logo />
+          <nav aria-label="Ana menü" className="hidden gap-8 text-sm text-muted-foreground md:flex">
+            <a href="#ozellikler" className="transition-colors hover:text-foreground">Özellikler</a>
+            <a href="#nefes" className="transition-colors hover:text-foreground">Nefes</a>
+            <a href="#sorular" className="transition-colors hover:text-foreground">Sorular</a>
+          </nav>
           <Button asChild variant="outline">
             <Link href="/auth/signin">Giriş yap</Link>
           </Button>
